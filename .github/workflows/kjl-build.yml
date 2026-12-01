@@ -17,7 +17,7 @@ env:
   # GnuPG bundled into the portable package. 2.4.x is the last series that is
   # known to work on Windows 7.
   GNUPG_VERSION: "2.4.8"
-  KJL_VERSION: "2.1.14-kjl.7"
+  KJL_VERSION: "2.1.14-kjl.8"
 
 jobs:
   windows-qt5:
@@ -284,6 +284,7 @@ jobs:
             [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
             [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
             [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
           }
           "@
 
@@ -303,9 +304,11 @@ jobs:
             if ($h -eq 0) { throw "KJL-GPG did not open a window ($theme)" }
             Start-Sleep -Seconds 3
             [KJLShot]::SetForegroundWindow($h) | Out-Null
-            Start-Sleep -Seconds 2
-            # Fixed 1024x768 hosted desktop; the window sits at 0,0.
+            # The main window is frameless, so place it exactly at 0,0 to fill
+            # the 1000x700 capture area instead of trusting the WM placement.
             $w = 1000; $ht = 700
+            [KJLShot]::SetWindowPos($h, [IntPtr]::Zero, 0, 0, $w, $ht, 0x0004 -bor 0x0010) | Out-Null
+            Start-Sleep -Seconds 2
             $bmp = New-Object System.Drawing.Bitmap $w, $ht
             $g = [System.Drawing.Graphics]::FromImage($bmp)
             $size = New-Object System.Drawing.Size($w, $ht)
