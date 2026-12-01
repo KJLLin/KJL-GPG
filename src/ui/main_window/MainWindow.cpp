@@ -42,6 +42,7 @@
 #include "ui/UISignalStation.h"
 #include "ui/main_window/GeneralMainWindow.h"
 #include "ui/struct/settings_object/AppearanceSO.h"
+#include "ui/widgets/KJLTitleBar.h"
 #include "ui/widgets/KeyList.h"
 #include "ui/widgets/TextEdit.h"
 #include "ui/widgets/TextEditTabWidget.h"
@@ -134,8 +135,9 @@ void MainWindow::Init() noexcept {
     create_dock_windows();
     init_main_window_style();
 
-    // show menu bar
-    this->menuBar()->show();
+    // replace the native window frame with the themed title bar and keep the
+    // menu bar docked right below it
+    KJLTitleBar::InstallFor(this);
 
     connect(this, &MainWindow::SignalRestartApplication,
             UISignalStation::GetInstance(),

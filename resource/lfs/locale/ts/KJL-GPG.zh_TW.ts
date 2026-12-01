@@ -7583,4 +7583,23 @@ Would you like to fetch these keys from the key server?</source>
         <translation>修改日期</translation>
     </message>
 </context>
+<context>
+    <name>KJLTitleBar</name>
+    <message>
+        <source>Minimize</source>
+        <translation>最小化</translation>
+    </message>
+    <message>
+        <source>Maximize</source>
+        <translation>最大化</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>還原</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>關閉</translation>
+    </message>
+</context>
 </TS>

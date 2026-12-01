@@ -426,3 +426,44 @@ QMessageBox {
 QCalendarWidget QWidget {
   background-color: #FFFFFF;
 }
+
+/* ---------- frameless title bar ---------- */
+
+#kjlMenuContainer {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #E6EBF3;
+}
+
+#kjlTitleBar {
+  background-color: #FFFFFF;
+}
+
+#kjlTitleBarTitle {
+  background: transparent;
+  color: #0F172A;
+  font-weight: 600;
+}
+
+QToolButton#kjlWinButton,
+QToolButton#kjlWinCloseButton {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 0;
+}
+
+QToolButton#kjlWinButton:hover {
+  background-color: #EFF4FF;
+}
+
+QToolButton#kjlWinButton:pressed {
+  background-color: #DBEAFE;
+}
+
+QToolButton#kjlWinCloseButton:hover {
+  background-color: #FEE2E2;
+}
+
+QToolButton#kjlWinCloseButton:pressed {
+  background-color: #FECACA;
+}

@@ -260,3 +260,44 @@ QSplitter::handle:vertical { height: 6px; }
 
 QMessageBox { background-color: #111A2C; }
 QCalendarWidget QWidget { background-color: #111A2C; }
+
+/* ---------- frameless title bar ---------- */
+
+#kjlMenuContainer {
+  background-color: #111A2C;
+  border-bottom: 1px solid #1E2A44;
+}
+
+#kjlTitleBar {
+  background-color: #111A2C;
+}
+
+#kjlTitleBarTitle {
+  background: transparent;
+  color: #E2E8F0;
+  font-weight: 600;
+}
+
+QToolButton#kjlWinButton,
+QToolButton#kjlWinCloseButton {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 0;
+}
+
+QToolButton#kjlWinButton:hover {
+  background-color: #1E2A44;
+}
+
+QToolButton#kjlWinButton:pressed {
+  background-color: #243454;
+}
+
+QToolButton#kjlWinCloseButton:hover {
+  background-color: #7F1D1D;
+}
+
+QToolButton#kjlWinCloseButton:pressed {
+  background-color: #991B1B;
+}
