@@ -28,6 +28,8 @@
 
 #include "FileTreeView.h"
 
+#include <QLocale>
+
 #include "core/utils/AsyncUtils.h"
 #include "core/utils/IOUtils.h"
 #include "ui/UISignalStation.h"
@@ -37,6 +39,51 @@
 namespace GpgFrontend::UI {
 
 namespace {
+
+/**
+ * @brief QFileSystemModel with a Chinese-first presentation layer.
+ *
+ * Upstream relied on Qt's own translations for the header labels and for the
+ * timestamp format, which left the file panel with English captions and an
+ * AM/PM clock on non-Chinese systems. KJL-GPG ships its own captions and
+ * formats the modification time with the application locale instead.
+ */
+class KjLFileSystemModel : public QFileSystemModel {
+ public:
+  explicit KjLFileSystemModel(QObject* parent) : QFileSystemModel(parent) {}
+
+  auto data(const QModelIndex& index, int role) const -> QVariant override {
+    if (role == Qt::DisplayRole && index.column() == 3) {
+      const auto info = fileInfo(index);
+      if (info.exists()) {
+        const auto modified = info.lastModified();
+        if (modified.isValid()) {
+          return QLocale().toString(modified, QLocale::ShortFormat);
+        }
+      }
+    }
+    return QFileSystemModel::data(index, role);
+  }
+
+  auto headerData(int section, Qt::Orientation orientation, int role) const
+      -> QVariant override {
+    if (orientation == Qt::Horizontal && role == Qt::DisplayRole) {
+      switch (section) {
+        case 0:
+          return QCoreApplication::translate("FileTreeView", "Name");
+        case 1:
+          return QCoreApplication::translate("FileTreeView", "Size");
+        case 2:
+          return QCoreApplication::translate("FileTreeView", "Type");
+        case 3:
+          return QCoreApplication::translate("FileTreeView", "Date Modified");
+        default:
+          break;
+      }
+    }
+    return QFileSystemModel::headerData(section, orientation, role);
+  }
+};
 
 auto SelectedItemsText(const QStringList& paths) -> QString {
   if (paths.size() == 1) {
@@ -66,7 +113,7 @@ auto MovePathToTrash(const QString& path) -> bool {
 }  // namespace
 
 FileTreeView::FileTreeView(QWidget* parent)
-    : QTreeView(parent), dir_model_(new QFileSystemModel(this)) {
+    : QTreeView(parent), dir_model_(new KjLFileSystemModel(this)) {
   dir_model_->setReadOnly(false);
   dir_model_->setFilter(QDir::AllDirs | QDir::Files | QDir::NoDotAndDotDot);
   dir_model_->setRootPath(QDir::homePath());

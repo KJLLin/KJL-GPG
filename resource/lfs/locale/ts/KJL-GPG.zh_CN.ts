@@ -7587,4 +7587,23 @@ Would you like to fetch these keys from the key server?</source>
         <translation>%1 项</translation>
     </message>
 </context>
+<context>
+    <name>FileTreeView</name>
+    <message>
+        <source>Name</source>
+        <translation>名称</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>大小</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <source>Date Modified</source>
+        <translation>修改日期</translation>
+    </message>
+</context>
 </TS>
