@@ -7,7 +7,7 @@
 > 上游项目与作者：Saturneric 及 GpgFrontend 贡献者。本仓库不是上游官方版本，
 > 问题请反馈到 [KJLLin/KJL-GPG](https://github.com/KJLLin/KJL-GPG/issues)。
 
-![KJL-GPG](https://img.shields.io/badge/KJL--GPG-2.1.14--kjl.5-blue)
+![KJL-GPG](https://img.shields.io/badge/KJL--GPG-2.1.14--kjl.6-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%207%2B-lightgrey)
 ![License](https://img.shields.io/badge/License-GPL--3.0-orange)
 

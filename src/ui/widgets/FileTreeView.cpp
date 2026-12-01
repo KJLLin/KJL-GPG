@@ -58,7 +58,10 @@ class KjLFileSystemModel : public QFileSystemModel {
       if (info.exists()) {
         const auto modified = info.lastModified();
         if (modified.isValid()) {
-          return QLocale().toString(modified, QLocale::ShortFormat);
+          // 24-hour, no AM/PM marker: keeps the column narrow and reads
+          // the same in every locale
+          return QLocale().toString(modified,
+                                    QStringLiteral("yyyy/M/d HH:mm"));
         }
       }
     }
