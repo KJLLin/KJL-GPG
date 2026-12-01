@@ -139,6 +139,15 @@ void MainWindow::Init() noexcept {
     // menu bar docked right below it
     KJLTitleBar::InstallFor(this);
 
+    // Automated UI snapshots need a deterministic window rectangle: the
+    // hosted CI desktop picks its own placement for new windows, which used to
+    // leave a strip of wallpaper inside the captured image.
+    if (qEnvironmentVariableIsSet("KJL_SNAPSHOT_MODE")) {
+      const auto place = [this]() { setGeometry(0, 0, 1000, 700); };
+      QTimer::singleShot(300, this, place);
+      QTimer::singleShot(1500, this, place);
+    }
+
     connect(this, &MainWindow::SignalRestartApplication,
             UISignalStation::GetInstance(),
             &UISignalStation::SignalRestartApplication);
