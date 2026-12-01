@@ -41,6 +41,7 @@
 #include "ui/UIModuleManager.h"
 #include "ui/UISignalStation.h"
 #include "ui/UserInterfaceUtils.h"
+#include "ui/function/KJLProxyStyle.h"
 #include "ui/main_window/MainWindow.h"
 
 namespace GpgFrontend::UI {
@@ -200,14 +201,19 @@ void InitGpgFrontendUI(QApplication* app) {
 
   auto settings = GetSettings();
 
-  // KJL-GPG uses a custom QSS design system. Fusion is the only Qt style that
-  // honors the full set of QSS metrics on Windows; the native style silently
-  // ignores several border/padding rules.
-  QApplication::setStyle(QStyleFactory::create("Fusion"));
-
   const auto ui_theme =
       settings.value("appearance/ui_theme", "light").toString().toLower();
   const bool dark = ui_theme == "dark";
+
+  // KJL-GPG uses a custom QSS design system. Fusion is the only Qt style that
+  // honors the full set of QSS metrics on Windows; the native style silently
+  // ignores several border/padding rules. The proxy style replaces Fusion's
+  // legacy small glyphs (tab close, clear button, dock buttons) with the
+  // theme aware vector glyphs used across the redesign.
+  QApplication::setStyle(new KJLProxyStyle(
+      dark ? QColor("#94A3B8") : QColor("#64748B"),
+      dark ? QColor("#93C5FD") : QColor("#2563EB"), dark,
+      QStyleFactory::create("Fusion")));
 
   QPalette palette;
   palette.setColor(QPalette::Window, dark ? QColor("#0B1220") : QColor("#F3F6FB"));

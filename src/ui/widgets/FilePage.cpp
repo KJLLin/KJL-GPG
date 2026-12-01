@@ -265,6 +265,15 @@ void FilePage::init_ui_style() {
     button->setFocusPolicy(Qt::NoFocus);
   };
 
+  // keep the folder toolbar in the same monochrome icon language as the main
+  // toolbar instead of the legacy colorful PNG artwork
+  ui_->upPathButton->setIcon(MakeThemeIcon(":/icons/up.png"));
+  ui_->refreshButton->setIcon(MakeThemeIcon(":/icons/refresh.png"));
+  ui_->newDirButton->setIcon(MakeThemeIcon(":/icons/new_directory.png"));
+  ui_->hardDiskButton->setIcon(MakeThemeIcon(":/icons/harddisk.png"));
+  ui_->optionsButton->setIcon(MakeThemeIcon(":/icons/configure.png"));
+  ui_->batchModeButton->setIcon(MakeThemeIcon(":/icons/batch.png"));
+
   setup_tool_button(ui_->upPathButton, tr("Go to Parent Directory"));
   setup_tool_button(ui_->refreshButton, tr("Refresh"));
   setup_tool_button(ui_->newDirButton, tr("Create New Directory"));
