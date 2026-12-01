@@ -319,10 +319,21 @@ jobs:
               if ($r.L -eq 0 -and $r.T -eq 0) { break }
             }
             Start-Sleep -Seconds 1
+            # Capture exactly the window rectangle that the OS reports, so a
+            # window manager placement we cannot override never leaks the
+            # desktop wallpaper into the screenshot.
+            $r = New-Object KJLShot+RECT
+            [KJLShot]::GetWindowRect($h, [ref]$r) | Out-Null
+            $capX = 0; $capY = 0
+            if (($r.R - $r.L) -gt 0 -and ($r.B - $r.T) -gt 0) {
+              $capX = $r.L; $capY = $r.T
+              $w = $r.R - $r.L; $ht = $r.B - $r.T
+            }
+            Write-Host "capture at $capX,$capY size ${w}x$ht"
             $bmp = New-Object System.Drawing.Bitmap $w, $ht
             $g = [System.Drawing.Graphics]::FromImage($bmp)
             $size = New-Object System.Drawing.Size($w, $ht)
-            $g.CopyFromScreen(0, 0, 0, 0, $size)
+            $g.CopyFromScreen($capX, $capY, 0, 0, $size)
             $g.Dispose()
             $out = Join-Path $env:GITHUB_WORKSPACE "ui-screenshot-$theme.png"
             $bmp.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
