@@ -342,7 +342,7 @@ if(GPGFRONTEND_QT5_BUILD)
   qt5_add_translation(QT_TRANSLATIONS_QM ${QT_TRANSLATIONS_TS})
 
   set(QT_QM_TRANSLATIONS_RESOURCE_FILE "${CMAKE_CURRENT_BINARY_DIR}/qt_i18n.qrc")
-  file(WRITE ${QT_QM_TRANSLATIONS_RESOURCE_FILE} "<!DOCTYPE RCC>\n<RCC version=\"1.0\">\n  <qresource prefix=\"qt_i18n\">\n")
+  file(WRITE ${QT_QM_TRANSLATIONS_RESOURCE_FILE} "<!DOCTYPE RCC>\n<RCC version=\"1.0\">\n  <qresource prefix=\"/i18n_qt\">\n")
 
   foreach(QM_FILE ${QT_TRANSLATIONS_QM})
     file(RELATIVE_PATH QM_FILENAME ${CMAKE_CURRENT_BINARY_DIR} ${QM_FILE})

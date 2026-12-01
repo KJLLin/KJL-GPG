@@ -219,8 +219,12 @@ void InitLocale() {
   qInfo() << "current system default locale: " << QLocale().name();
   qInfo() << "locale settings from config: " << lang;
 
+  // KJL-GPG is a Chinese-first build: an untouched installation opens in
+  // Simplified Chinese instead of the system locale, so a fresh copy (and the
+  // CI screenshot runner, which is en-US) still presents a fully Chinese UI.
   auto target_locale =
-      lang.trimmed().isEmpty() ? QLocale::system() : QLocale(lang);
+      lang.trimmed().isEmpty() ? QLocale(QStringLiteral("zh_CN"))
+                               : QLocale(lang);
   qInfo() << "application's target locale: " << target_locale.name();
 
   // initialize locale environment
