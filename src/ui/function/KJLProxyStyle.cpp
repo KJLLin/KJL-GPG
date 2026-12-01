@@ -113,12 +113,6 @@ auto KJLProxyStyle::make_pixmap(int size, StandardPixmap sp) const -> QPixmap {
   const QRectF box(0, 0, size, size);
 
   switch (sp) {
-    case SP_TabCloseButton:
-      draw_cross(&p, box.adjusted(size * 0.3, size * 0.3, -size * 0.3,
-                                  -size * 0.3),
-                 glyph_color_, stroke);
-      break;
-
     case SP_TitleBarCloseButton:
     case SP_DockWidgetCloseButton:
     case SP_DialogCloseButton:
@@ -177,7 +171,6 @@ auto KJLProxyStyle::glyph(StandardPixmap sp) const -> QIcon {
 auto KJLProxyStyle::standardIcon(StandardPixmap sp, const QStyleOption* opt,
                                  const QWidget* widget) const -> QIcon {
   switch (sp) {
-    case SP_TabCloseButton:
     case SP_TitleBarCloseButton:
     case SP_DockWidgetCloseButton:
     case SP_DialogCloseButton:
