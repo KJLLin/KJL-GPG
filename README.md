@@ -29,6 +29,10 @@
 | --- | --- |
 | ![浅色主题](resource/screenshots/ui-light.png) | ![深色主题](resource/screenshots/ui-dark.png) |
 
+勾选「使用系统标题栏」后，窗口交还给 Windows 自己的边框与标题栏：
+
+![系统标题栏](resource/screenshots/ui-system-titlebar.png)
+
 ---
 
 # GpgFrontend（上游说明）
