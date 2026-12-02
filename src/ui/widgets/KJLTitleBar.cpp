@@ -27,10 +27,13 @@
 #include <QMainWindow>
 #include <QMenuBar>
 #include <QMouseEvent>
+#include <QOperatingSystemVersion>
 #include <QStyle>
 #include <QToolButton>
 #include <QVBoxLayout>
 #include <QWindow>
+
+#include "core/function/GlobalSettingStation.h"
 
 namespace GpgFrontend::UI {
 
@@ -179,6 +182,22 @@ KJLTitleBar::KJLTitleBar(QMainWindow* window) : QWidget(window), window_(window)
 
   connect(window_, &QWidget::windowTitleChanged, this,
           [this](const QString& title) { title_label_->setText(title); });
+}
+
+auto KJLTitleBar::DefaultUseSystemTitleBar() -> bool {
+#ifdef Q_OS_WIN
+  const auto windows_7 =
+      QOperatingSystemVersion(QOperatingSystemVersion::Windows, 6, 1);
+  return QOperatingSystemVersion::current() <= windows_7;
+#else
+  return false;
+#endif
+}
+
+auto KJLTitleBar::UseSystemTitleBar() -> bool {
+  return GpgFrontend::GetSettings()
+      .value("appearance/use_system_title_bar", DefaultUseSystemTitleBar())
+      .toBool();
 }
 
 void KJLTitleBar::InstallFor(QMainWindow* window) {

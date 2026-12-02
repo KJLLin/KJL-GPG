@@ -103,8 +103,11 @@ void KeyTable::InitTableStyle() {
   verticalHeader()->hide();
   verticalHeader()->setDefaultSectionSize(30);
   horizontalHeader()->setMinimumHeight(34);
-  horizontalHeader()->setStretchLastSection(false);
+  // Let the last column absorb the leftover width instead of leaving a dead
+  // horizontal scrollbar under an otherwise empty table in the narrow dock.
+  horizontalHeader()->setStretchLastSection(true);
   horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+  setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
   setShowGrid(false);
   sortByColumn(2, Qt::AscendingOrder);
   setSelectionBehavior(QAbstractItemView::SelectRows);

@@ -17,7 +17,7 @@ env:
   # GnuPG bundled into the portable package. 2.4.x is the last series that is
   # known to work on Windows 7.
   GNUPG_VERSION: "2.4.8"
-  KJL_VERSION: "2.1.14-kjl.9"
+  KJL_VERSION: "2.1.14-kjl.10"
 
 jobs:
   windows-qt5:
@@ -292,10 +292,10 @@ jobs:
           # Ask the app to place its main window at a fixed rectangle.
           $env:KJL_SNAPSHOT_MODE = "1"
 
-          function Capture-Theme([string]$theme) {
+          function Capture-Theme([string]$theme, [string]$extra = "", [string]$suffix = "") {
             # QSettings maps appearance/ui_theme to [appearance] ui_theme.
             Set-Content -Path (Join-Path $cfg "config.ini") `
-              -Value "[basic]`nlang=zh_CN`n`n[appearance]`nui_theme=$theme`n`n[wizard]`nshow_wizard=false"
+              -Value "[basic]`nlang=zh_CN`n`n[appearance]`nui_theme=$theme$extra`n`n[wizard]`nshow_wizard=false"
             $proc = Start-Process -FilePath (Join-Path $bin "KJL-GPG.exe") `
                      -WorkingDirectory $bin -PassThru
             $h = [IntPtr]::Zero
@@ -312,7 +312,7 @@ jobs:
             # the 1000x700 capture area instead of trusting the WM placement.
             # Qt restores its own geometry during the first show, so retry a
             # few times and stop as soon as the window really sits at 0,0.
-            $w = 1000; $ht = 700
+            $w = 1180; $ht = 780
             for ($i = 0; $i -lt 5; $i++) {
               [KJLShot]::MoveWindow($h, 0, 0, $w, $ht, $true) | Out-Null
               Start-Sleep -Milliseconds 600
@@ -338,7 +338,7 @@ jobs:
             $size = New-Object System.Drawing.Size($w, $ht)
             $g.CopyFromScreen($capX, $capY, 0, 0, $size)
             $g.Dispose()
-            $out = Join-Path $env:GITHUB_WORKSPACE "ui-screenshot-$theme.png"
+            $out = Join-Path $env:GITHUB_WORKSPACE "ui-screenshot-$theme$suffix.png"
             $bmp.Save($out, [System.Drawing.Imaging.ImageFormat]::Png)
             $bmp.Dispose()
             if (-not (Test-Path $out) -or (Get-Item $out).Length -lt 20000) {
@@ -351,6 +351,9 @@ jobs:
 
           Capture-Theme "light"
           Capture-Theme "dark"
+          # Prove the title bar switch works: same window, native frame instead
+          # of the themed one that is the default on Windows 8 and newer.
+          Capture-Theme "light" "`nuse_system_title_bar=true" "-system-titlebar"
 
       - name: Upload UI screenshot
         if: always()
@@ -360,4 +363,5 @@ jobs:
           path: |
             ${{ github.workspace }}/ui-screenshot-light.png
             ${{ github.workspace }}/ui-screenshot-dark.png
+            ${{ github.workspace }}/ui-screenshot-light-system-titlebar.png
           if-no-files-found: warn

@@ -30,6 +30,7 @@
 
 #include <QColor>
 #include <QImage>
+#include <QOperatingSystemVersion>
 #include <QPixmap>
 
 #include <algorithm>
@@ -135,15 +136,22 @@ void MainWindow::Init() noexcept {
     create_dock_windows();
     init_main_window_style();
 
-    // replace the native window frame with the themed title bar and keep the
-    // menu bar docked right below it
-    KJLTitleBar::InstallFor(this);
+    // Replace the native window frame with the themed title bar and keep the
+    // menu bar docked right below it, unless the user prefers the system title
+    // bar (the default on Windows 7, where the compositor cannot draw the
+    // shadow and snap animation the custom one relies on).
+    if (!KJLTitleBar::UseSystemTitleBar()) {
+      KJLTitleBar::InstallFor(this);
+    }
 
     // Automated UI snapshots need a deterministic window rectangle: the
     // hosted CI desktop picks its own placement for new windows, which used to
     // leave a strip of wallpaper inside the captured image.
     if (qEnvironmentVariableIsSet("KJL_SNAPSHOT_MODE")) {
-      const auto place = [this]() { setGeometry(0, 0, 1000, 700); };
+      // A little above the layout's own minimum: at 1000x700 the bottom dock
+      // had to give up its button row and the key toolbox tabs were squeezed
+      // into ellipses, which the snapshot then showed as clipping.
+      const auto place = [this]() { setGeometry(0, 0, 1180, 780); };
       QTimer::singleShot(300, this, place);
       QTimer::singleShot(1500, this, place);
     }

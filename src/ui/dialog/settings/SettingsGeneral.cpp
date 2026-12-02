@@ -28,12 +28,14 @@
 
 #include "SettingsGeneral.h"
 
+#include <QCheckBox>
 #include <QComboBox>
 #include <QFormLayout>
 #include <QGroupBox>
 
 #include "SettingsDialog.h"
 #include "core/function/GlobalSettingStation.h"
+#include "ui/widgets/KJLTitleBar.h"
 #include "ui_GeneralSettings.h"
 
 namespace GpgFrontend::UI {
@@ -51,9 +53,19 @@ GeneralTab::GeneralTab(QWidget* parent)
   ui_theme_select_->addItem(tr("Light"), "light");
   ui_theme_select_->addItem(tr("Dark"), "dark");
   appearance_layout->addRow(tr("UI theme:"), ui_theme_select_);
+
+  use_system_title_bar_ =
+      new QCheckBox(tr("Use system title bar"), appearance_box);
+  use_system_title_bar_->setToolTip(
+      tr("Draw the window frame and title bar by the operating system instead "
+         "of the built-in modern one. Takes effect after restart."));
+  appearance_layout->addRow(use_system_title_bar_);
+
   ui_->verticalLayout->insertWidget(1, appearance_box);
   connect(ui_theme_select_, qOverload<int>(&QComboBox::currentIndexChanged),
           this, &GeneralTab::SignalRestartNeeded);
+  connect(use_system_title_bar_, &QCheckBox::toggled, this,
+          &GeneralTab::SignalRestartNeeded);
 
   ui_->cacheBox->setTitle(tr("Base"));
 
@@ -146,6 +158,11 @@ void GeneralTab::SetSettings() {
   ui_theme_select_->setCurrentIndex(
       qMax(0, ui_theme_select_->findData(ui_theme)));
 
+  use_system_title_bar_->setChecked(
+      settings.value("appearance/use_system_title_bar",
+                     KJLTitleBar::DefaultUseSystemTitleBar())
+          .toBool());
+
   auto default_workspace_as =
       settings.value("basic/default_workspace_as", "file_panel").toString();
   if (default_workspace_as == "file_panel") {
@@ -218,6 +235,8 @@ void GeneralTab::ApplySettings() {
                     ui_->importConfirmationCheckBox->isChecked());
   settings.setValue("appearance/ui_theme",
                     ui_theme_select_->currentData().toString());
+  settings.setValue("appearance/use_system_title_bar",
+                    use_system_title_bar_->isChecked());
   settings.setValue("basic/lang", lang_.key(ui_->langSelectBox->currentText()));
   settings.setValue("basic/module_loading_policy",
                     ui_->modulePolicyComboBox->currentData().toString());

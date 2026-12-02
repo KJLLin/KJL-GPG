@@ -1822,6 +1822,16 @@ The target may be on another volume, or you may not have sufficient permissions.
 <context>
     <name>GpgFrontend::UI::GeneralTab</name>
     <message>
+        <location filename="../../../../src/ui/dialog/settings/SettingsGeneral.cpp" line="70"/>
+        <source>Use system title bar</source>
+        <translation>使用系统标题栏</translation>
+    </message>
+    <message>
+        <location filename="../../../../src/ui/dialog/settings/SettingsGeneral.cpp" line="71"/>
+        <source>Draw the window frame and title bar by the operating system instead of the built-in modern one. Takes effect after restart.</source>
+        <translation>由操作系统绘制窗口边框和标题栏，替代内置的现代标题栏。重启后生效。</translation>
+    </message>
+    <message>
         <location filename="../../../../src/ui/dialog/settings/SettingsGeneral.cpp" line="45"/>
         <source>Clear gpg password cache when closing KJL-GPG.</source>
         <translation>关闭 KJL-GPG 时清除 gpg 密码缓存。</translation>

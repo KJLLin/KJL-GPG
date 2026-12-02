@@ -394,6 +394,13 @@ class KeyList : public QWidget {
   void init_ui_style();
 
   /**
+   * @brief Re-flow the search box onto its own row above the tool buttons, so
+   * neither of them has to compete for the narrow dock's width.
+   *
+   */
+  void ReflowMenuLayout();
+
+  /**
    * @brief
    *
    */

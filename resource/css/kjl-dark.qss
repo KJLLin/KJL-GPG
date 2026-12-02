@@ -197,6 +197,32 @@ QTabBar::tab {
 QTabBar::tab:hover { background: #162136; color: #93C5FD; }
 QTabBar::tab:selected { color: #93C5FD; border-bottom: 2px solid #3B82F6; font-weight: 600; }
 
+/* The key toolbox lives in a narrow dock: give its tab strip a tighter rhythm
+   so whole group names fit instead of being elided down to two characters. */
+#KeyGroupTab QTabBar::tab {
+  padding: 5px 9px;
+  margin-right: 2px;
+  font-size: 12px;
+}
+
+/* The overflow arrows of that tab strip are plain flat buttons, not the
+   default raised ones, so six group names in a narrow dock still read as a
+   deliberate control. */
+#KeyGroupTab QTabBar::scroller {
+  width: 22px;
+}
+
+#KeyGroupTab QTabBar QToolButton {
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+}
+
+#KeyGroupTab QTabBar QToolButton:hover {
+  background: #162136;
+}
+
+
 QTreeView, QTableView, QTableWidget, QListWidget {
   background-color: #111A2C;
   alternate-background-color: #0E1727;

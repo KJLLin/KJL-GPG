@@ -158,12 +158,14 @@ void GeneralDialog::slot_restore_settings() noexcept {
 
     // Never restore a size the current contents cannot live in. A saved size
     // belongs to whatever this dialog looked like when it was last closed,
-    // which may be an older release with fewer buttons or shorter text; below
-    // the minimum a layout stops honouring spacing and the widgets end up
-    // drawn on top of each other. The position is the user's choice, the size
-    // is only a preference.
+    // which may be an older release with fewer buttons or shorter text. The
+    // minimum only guarantees nothing is clipped by the layout engine; below
+    // the hint the widgets are technically placed but every group box, label
+    // and button sits on the edge of its cell, which is what a restored dialog
+    // looked cramped. Take the hint as the floor, keep a larger saved size.
+    // The position is the user's choice, the size is only a preference.
     target_rect.setSize(target_rect.size().expandedTo(
-        minimumSizeHint().expandedTo(minimumSize())));
+        sizeHint().expandedTo(minimumSizeHint().expandedTo(minimumSize()))));
 
     update_rect_cache();
     target_rect = ClampRectToAvailableGeometry(target_rect, screen_rect_);

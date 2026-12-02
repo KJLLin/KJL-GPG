@@ -231,6 +231,24 @@ void InitLocale() {
   qDebug("locale info: %s",
          setlocale(LC_CTYPE, target_locale.amText().toUtf8()));
   QLocale::setDefault(target_locale);
+
+#ifdef Q_OS_WIN
+  // gpg-agent and its pinentry helper are separate executables: they resolve
+  // their own message catalogue from the environment, not from Qt's locale.
+  // Without this the passphrase dialog of a Chinese UI still comes up in
+  // English whenever the surrounding environment speaks C or en-US.
+  const auto gnu_lang = target_locale.name().toUtf8();
+  qputenv("LANGUAGE", gnu_lang);
+  qputenv("LANG", gnu_lang);
+
+  // An inherited LC_ALL of "C"/"POSIX" outranks LANG for gettext; drop it so
+  // the Chinese catalogue actually wins.
+  const auto lc_all = qEnvironmentVariable("LC_ALL");
+  if (lc_all.compare(QStringLiteral("C"), Qt::CaseInsensitive) == 0 ||
+      lc_all.compare(QStringLiteral("POSIX"), Qt::CaseInsensitive) == 0) {
+    qunsetenv("LC_ALL");
+  }
+#endif
 }
 
 void InitGlobalBasicEnvSync(const GFCxtWPtr &p_ctx) {

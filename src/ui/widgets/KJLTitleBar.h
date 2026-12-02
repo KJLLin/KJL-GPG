@@ -52,6 +52,21 @@ class KJLTitleBar : public QWidget {
    */
   static void InstallFor(QMainWindow* window);
 
+  /**
+   * @brief Whether the system title bar is the default on this platform.
+   *
+   * Windows 7 has no DWM composition, so the themed frame cannot draw its drop
+   * shadow or run the Aero snap animation there; those systems keep the native
+   * title bar unless the user explicitly asks for the themed one.
+   */
+  static auto DefaultUseSystemTitleBar() -> bool;
+
+  /**
+   * @brief The current value of appearance/use_system_title_bar, falling back
+   * to DefaultUseSystemTitleBar() when the user never touched the setting.
+   */
+  static auto UseSystemTitleBar() -> bool;
+
   void ToggleMaximize();
 
  protected:

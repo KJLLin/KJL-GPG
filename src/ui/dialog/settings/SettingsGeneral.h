@@ -32,6 +32,7 @@
 
 class Ui_GeneralSettings;
 class QComboBox;
+class QCheckBox;
 
 namespace GpgFrontend::UI {
 class KeyList;
@@ -85,5 +86,6 @@ class GeneralTab : public QWidget {
   QStringList key_ids_list_;               ///<
   KeyList* m_key_list_{};                  ///<
   QComboBox* ui_theme_select_{};           ///<
+  QCheckBox* use_system_title_bar_{};      ///<
 };
 }  // namespace GpgFrontend::UI

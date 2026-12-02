@@ -30,6 +30,9 @@
 
 #include <cstddef>
 
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+
 #include "core/function/GlobalSettingStation.h"
 #include "core/function/gpg/GpgAbstractKeyGetter.h"
 #include "core/model/GpgImportInformation.h"
@@ -125,6 +128,8 @@ void KeyList::init_ui_style() {
   ui_->searchBarEdit->setClearButtonEnabled(true);
   ui_->searchBarEdit->setMinimumHeight(30);
 
+  ReflowMenuLayout();
+
   // The box outlines itself when the search matched nothing, so the answer is
   // where the user is already looking rather than only in the status bar. The
   // property is toggled in report_search_result(); this red sits on both the
@@ -161,6 +166,49 @@ QLineEdit[gfNoMatch="true"] {
   ui_->keyGroupTab->setElideMode(Qt::ElideRight);
   ui_->keyGroupTab->tabBar()->setExpanding(false);
   ui_->keyGroupTab->tabBar()->setDrawBase(false);
+  ui_->keyGroupTab->tabBar()->setMinimumWidth(0);
+}
+
+void KeyList::ReflowMenuLayout() {
+  // The toolbox is only a few hundred pixels wide. In a single row the search
+  // box had to share the width with eight buttons, so it collapsed to a sliver
+  // that showed "按用..." and could not be typed into. Give the box its own row
+  // and keep the buttons below it.
+  auto* menu_vbox = qobject_cast<QVBoxLayout*>(ui_->menuWidget->layout());
+  if (menu_vbox == nullptr || menu_vbox->count() == 0) return;
+
+  auto* old_row = qobject_cast<QHBoxLayout*>(menu_vbox->itemAt(0)->layout());
+  if (old_row == nullptr) return;
+
+  QList<QWidget*> widgets;
+  while (old_row->count() > 0) {
+    auto* item = old_row->takeAt(0);
+    if (auto* widget = item->widget(); widget != nullptr) widgets << widget;
+    delete item;
+  }
+  // Detach before deleting: the layout is itself the item held by menu_vbox.
+  menu_vbox->removeItem(old_row);
+  delete old_row;
+
+  auto* search_row = new QHBoxLayout();
+  search_row->setContentsMargins(0, 0, 0, 0);
+  search_row->setSpacing(6);
+
+  auto* button_row = new QHBoxLayout();
+  button_row->setContentsMargins(0, 0, 0, 0);
+  button_row->setSpacing(2);
+
+  for (auto* widget : widgets) {
+    if (widget == ui_->searchBarEdit) {
+      search_row->addWidget(widget);
+    } else {
+      button_row->addWidget(widget);
+    }
+  }
+  button_row->addStretch();
+
+  menu_vbox->addLayout(search_row);
+  menu_vbox->addLayout(button_row);
 }
 
 void KeyList::init_texts() {

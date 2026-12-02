@@ -7,7 +7,7 @@
 > 上游项目与作者：Saturneric 及 GpgFrontend 贡献者。本仓库不是上游官方版本，
 > 问题请反馈到 [KJLLin/KJL-GPG](https://github.com/KJLLin/KJL-GPG/issues)。
 
-![KJL-GPG](https://img.shields.io/badge/KJL--GPG-2.1.14--kjl.9-blue)
+![KJL-GPG](https://img.shields.io/badge/KJL--GPG-2.1.14--kjl.10-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%207%2B-lightgrey)
 ![License](https://img.shields.io/badge/License-GPL--3.0-orange)
 
@@ -16,7 +16,9 @@
 - 应用名、窗口标题、关于页、向导文案改为 **KJL-GPG**。
 - 全新 **浅色 / 深色** 双主题设计系统，可在「设置 → 外观 → 界面主题」切换。
 - 无边框自绘标题栏：应用图标、标题与最小化/最大化/关闭按钮融入主题，Windows 7 的 Aero 蓝条不再出现。
+  如果更想要系统原生窗口边框，可在「设置 → 外观 → 使用系统标题栏」勾选后重启；Windows 7 上该项默认勾选。
 - 统一扁平化单色图标、8–12px 圆角卡片、克制的蓝色强调色和更舒展的表格行高。
+- 中文覆盖到 GnuPG 的口令框：启动时为 gpg-agent 与 pinentry 同步设置 `LANG`/`LANGUAGE`，口令提示随界面语言切换。
 - 默认构建为 **Qt 5.15 / Windows x86_64**，可在 Windows 7 SP1 上运行。
 - 便携包内置 **GnuPG 2.4.8**（2.4.x 是最后一代稳定支持 Win7 的 GnuPG）。
 - 保留 GPL-3.0 许可证与上游版权声明；源码完全公开。

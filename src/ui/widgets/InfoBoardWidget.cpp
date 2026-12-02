@@ -67,6 +67,15 @@ void InfoBoardWidget::InitUI() {
   ui_->saveToolButton->setAutoRaise(false);
   ui_->clearToolButton->setAutoRaise(false);
 
+  // The panel sits in a short bottom dock: without a floor on the button row
+  // the layout spends the shortfall there and the icons are cut in half.
+  for (auto* button : {ui_->copyToolButton, ui_->saveToolButton,
+                       ui_->clearToolButton}) {
+    button->setMinimumSize(26, 26);
+    button->setIconSize(QSize(16, 16));
+  }
+  ui_->infoBoard->setMinimumHeight(44);
+
   ui_->copyToolButton->setFocusPolicy(Qt::NoFocus);
   ui_->saveToolButton->setFocusPolicy(Qt::NoFocus);
   ui_->clearToolButton->setFocusPolicy(Qt::NoFocus);
