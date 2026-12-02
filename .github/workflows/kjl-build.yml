@@ -316,7 +316,7 @@ jobs:
             # of trusting the WM placement. Qt restores its own geometry during
             # the first show, so retry a few times and stop as soon as the
             # window really sits at 0,0.
-            $w = 1180; $ht = 780
+            $w = 1024; $ht = 720
             for ($i = 0; $i -lt 5; $i++) {
               [KJLShot]::MoveWindow($h, 0, 0, $w, $ht, $true) | Out-Null
               Start-Sleep -Milliseconds 600
@@ -332,10 +332,10 @@ jobs:
             for ($i = 0; $i -lt 20; $i++) {
               if (Test-Path $rectFile) {
                 $raw = (Get-Content $rectFile -Raw).Trim()
-                if ($raw -match '^(-?\d+) (-?\d+) (\d+) (\d+)$') {
+                if ($raw -match '^(-?\d+) (-?\d+) (\d+) (\d+)(?: (\d+))?$') {
                   $capX = [int]$Matches[1]; $capY = [int]$Matches[2]
                   $w = [int]$Matches[3]; $ht = [int]$Matches[4]
-                  Write-Host "app rect=$capX,$capY size ${w}x$ht"
+                  Write-Host "app rect=$capX,$capY size ${w}x$ht minHeight=$($Matches[5])"
                   break
                 }
               }

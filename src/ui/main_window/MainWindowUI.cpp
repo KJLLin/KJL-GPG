@@ -657,7 +657,7 @@ void MainWindow::create_dock_windows() {
   info_board_dock_ = new QDockWidget(tr("Status Panel"), this);
   info_board_dock_->setObjectName(QStringLiteral("infoBoardDock"));
   info_board_dock_->setAllowedAreas(Qt::BottomDockWidgetArea);
-  info_board_dock_->setMinimumHeight(120);
+  info_board_dock_->setMinimumHeight(104);
   info_board_dock_->setMaximumHeight(QWIDGETSIZE_MAX);
 
   addDockWidget(Qt::BottomDockWidgetArea, info_board_dock_);
@@ -735,7 +735,7 @@ void MainWindow::apply_default_layout() {
   }
 
   if (info_board_dock_ != nullptr) {
-    const int info_min_height = available.height() < 750 ? 110 : 135;
+    const int info_min_height = available.height() < 750 ? 96 : 120;
 
     const int info_max_height =
         ClampInt(static_cast<int>(target_height * 0.34), 220, 340);

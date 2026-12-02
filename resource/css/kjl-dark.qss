@@ -53,7 +53,7 @@ QToolBar {
   background-color: #111A2C;
   border: none;
   border-bottom: 1px solid #1F2A3D;
-  padding: 7px 10px;
+  padding: 4px 8px;
   spacing: 4px;
 }
 
@@ -63,7 +63,7 @@ QToolButton {
   background: transparent;
   border: 1px solid transparent;
   border-radius: 8px;
-  padding: 4px 6px;
+  padding: 3px 5px;
   color: #CBD5E1;
 }
 
@@ -187,8 +187,8 @@ QTabWidget::pane { border: none; background: transparent; }
 QTabBar::tab {
   background: transparent;
   color: #94A3B8;
-  padding: 8px 16px;
-  margin-right: 4px;
+  padding: 7px 14px;
+  margin-right: 3px;
   border: none;
   border-bottom: 2px solid transparent;
   border-top-left-radius: 7px;

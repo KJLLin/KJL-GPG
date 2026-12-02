@@ -150,7 +150,15 @@ void MainWindow::Init() noexcept {
     // hosted CI desktop picks its own placement for new windows, which used to
     // leave a strip of wallpaper inside the captured image.
     if (qEnvironmentVariableIsSet("KJL_SNAPSHOT_MODE")) {
-      const auto place = [this]() { setGeometry(0, 0, 1180, 780); };
+      // Fill the hosted desktop instead of a fixed size: the runner's virtual
+      // display is smaller than a real 1366x768 machine, and a window larger
+      // than the screen is captured half in black.
+      const auto place = [this]() {
+        const auto avail = screen() != nullptr ? screen()->availableGeometry()
+                                               : QRect(0, 0, 1180, 780);
+        setGeometry(avail.x(), avail.y(), qMin(1180, avail.width()),
+                    qMin(780, avail.height()));
+      };
       QTimer::singleShot(300, this, place);
       QTimer::singleShot(1500, this, place);
 
@@ -166,11 +174,12 @@ void MainWindow::Init() noexcept {
         const auto dpr = devicePixelRatioF();
         QFile file(rect_file);
         if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
-        file.write(QStringLiteral("%1 %2 %3 %4")
+        file.write(QStringLiteral("%1 %2 %3 %4 %5")
                        .arg(qRound(frame.x() * dpr))
                        .arg(qRound(frame.y() * dpr))
                        .arg(qRound(frame.width() * dpr))
                        .arg(qRound(frame.height() * dpr))
+                       .arg(qRound(minimumSizeHint().height() * dpr))
                        .toUtf8());
         file.close();
       };

@@ -74,7 +74,7 @@ void InfoBoardWidget::InitUI() {
     button->setMinimumSize(26, 26);
     button->setIconSize(QSize(16, 16));
   }
-  ui_->infoBoard->setMinimumHeight(44);
+  ui_->infoBoard->setMinimumHeight(34);
 
   ui_->copyToolButton->setFocusPolicy(Qt::NoFocus);
   ui_->saveToolButton->setFocusPolicy(Qt::NoFocus);
