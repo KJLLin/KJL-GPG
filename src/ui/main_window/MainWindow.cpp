@@ -29,9 +29,11 @@
 #include "MainWindow.h"
 
 #include <QColor>
+#include <QFile>
 #include <QImage>
 #include <QOperatingSystemVersion>
 #include <QPixmap>
+#include <QTimer>
 
 #include <algorithm>
 
@@ -148,12 +150,31 @@ void MainWindow::Init() noexcept {
     // hosted CI desktop picks its own placement for new windows, which used to
     // leave a strip of wallpaper inside the captured image.
     if (qEnvironmentVariableIsSet("KJL_SNAPSHOT_MODE")) {
-      // A little above the layout's own minimum: at 1000x700 the bottom dock
-      // had to give up its button row and the key toolbox tabs were squeezed
-      // into ellipses, which the snapshot then showed as clipping.
       const auto place = [this]() { setGeometry(0, 0, 1180, 780); };
       QTimer::singleShot(300, this, place);
       QTimer::singleShot(1500, this, place);
+
+      // The window manager may still clamp the rectangle to the desktop, and
+      // GetWindowRect() reports nothing useful for this window on the CI host.
+      // Publish the rectangle the window really ended up with, in device
+      // pixels, so the capture is exact and never includes the wallpaper.
+      const auto publish_rect = [this]() {
+        const auto rect_file = qEnvironmentVariable("KJL_SNAPSHOT_RECT");
+        if (rect_file.isEmpty()) return;
+
+        const auto frame = frameGeometry();
+        const auto dpr = devicePixelRatioF();
+        QFile file(rect_file);
+        if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+        file.write(QStringLiteral("%1 %2 %3 %4")
+                       .arg(qRound(frame.x() * dpr))
+                       .arg(qRound(frame.y() * dpr))
+                       .arg(qRound(frame.width() * dpr))
+                       .arg(qRound(frame.height() * dpr))
+                       .toUtf8());
+        file.close();
+      };
+      QTimer::singleShot(2000, this, publish_rect);
     }
 
     connect(this, &MainWindow::SignalRestartApplication,

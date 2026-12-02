@@ -289,13 +289,17 @@ jobs:
           }
           "@
 
-          # Ask the app to place its main window at a fixed rectangle.
+          # Ask the app to place its main window at a fixed rectangle and to
+          # publish the rectangle it actually got.
           $env:KJL_SNAPSHOT_MODE = "1"
+          $rectFile = Join-Path $env:RUNNER_TEMP "kjl-snapshot-rect.txt"
+          $env:KJL_SNAPSHOT_RECT = $rectFile
 
           function Capture-Theme([string]$theme, [string]$extra = "", [string]$suffix = "") {
             # QSettings maps appearance/ui_theme to [appearance] ui_theme.
             Set-Content -Path (Join-Path $cfg "config.ini") `
               -Value "[basic]`nlang=zh_CN`n`n[appearance]`nui_theme=$theme$extra`n`n[wizard]`nshow_wizard=false"
+            if (Test-Path $rectFile) { Remove-Item $rectFile -Force }
             $proc = Start-Process -FilePath (Join-Path $bin "KJL-GPG.exe") `
                      -WorkingDirectory $bin -PassThru
             $h = [IntPtr]::Zero
@@ -308,10 +312,10 @@ jobs:
             if ($h -eq 0) { throw "KJL-GPG did not open a window ($theme)" }
             Start-Sleep -Seconds 3
             [KJLShot]::SetForegroundWindow($h) | Out-Null
-            # The main window is frameless, so place it exactly at 0,0 to fill
-            # the 1000x700 capture area instead of trusting the WM placement.
-            # Qt restores its own geometry during the first show, so retry a
-            # few times and stop as soon as the window really sits at 0,0.
+            # The main window is frameless, so place it exactly at 0,0 instead
+            # of trusting the WM placement. Qt restores its own geometry during
+            # the first show, so retry a few times and stop as soon as the
+            # window really sits at 0,0.
             $w = 1180; $ht = 780
             for ($i = 0; $i -lt 5; $i++) {
               [KJLShot]::MoveWindow($h, 0, 0, $w, $ht, $true) | Out-Null
@@ -321,17 +325,24 @@ jobs:
               Write-Host "window rect=$($r.L),$($r.T),$($r.R),$($r.B)"
               if ($r.L -eq 0 -and $r.T -eq 0) { break }
             }
-            Start-Sleep -Seconds 1
-            # Capture exactly the window rectangle that the OS reports, so a
-            # window manager placement we cannot override never leaks the
-            # desktop wallpaper into the screenshot.
-            $r = New-Object KJLShot+RECT
-            [KJLShot]::GetWindowRect($h, [ref]$r) | Out-Null
+            # GetWindowRect() reports an empty rectangle for this Qt window on
+            # the hosted desktop, so the app itself publishes the rectangle it
+            # really ended up with (device pixels) and we capture exactly that.
             $capX = 0; $capY = 0
-            if (($r.R - $r.L) -gt 0 -and ($r.B - $r.T) -gt 0) {
-              $capX = $r.L; $capY = $r.T
-              $w = $r.R - $r.L; $ht = $r.B - $r.T
+            for ($i = 0; $i -lt 20; $i++) {
+              if (Test-Path $rectFile) {
+                $raw = (Get-Content $rectFile -Raw).Trim()
+                if ($raw -match '^(-?\d+) (-?\d+) (\d+) (\d+)$') {
+                  $capX = [int]$Matches[1]; $capY = [int]$Matches[2]
+                  $w = [int]$Matches[3]; $ht = [int]$Matches[4]
+                  Write-Host "app rect=$capX,$capY size ${w}x$ht"
+                  break
+                }
+              }
+              Start-Sleep -Milliseconds 500
             }
+            if (Test-Path $rectFile) { Remove-Item $rectFile -Force }
+            Start-Sleep -Milliseconds 500
             Write-Host "capture at $capX,$capY size ${w}x$ht"
             $bmp = New-Object System.Drawing.Bitmap $w, $ht
             $g = [System.Drawing.Graphics]::FromImage($bmp)
