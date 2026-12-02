@@ -439,6 +439,11 @@ void KeyList::init() {
 
   ui_->channelLcdNumber->display(current_gpg_context_channel_);
 
+  // The channel readout is a seven-segment display, which reads as a stray
+  // framed box next to the flat icon buttons. Only worth the space when there
+  // really is more than one key database to tell apart.
+  ui_->channelLcdNumber->setVisible(GetGpgKeyDatabaseInfos().size() > 1);
+
   init_signals();
   init_texts();
   update_action_state();
