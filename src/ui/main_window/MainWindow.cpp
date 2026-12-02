@@ -156,8 +156,12 @@ void MainWindow::Init() noexcept {
       const auto place = [this]() {
         const auto avail = screen() != nullptr ? screen()->availableGeometry()
                                                : QRect(0, 0, 1180, 780);
-        setGeometry(avail.x(), avail.y(), qMin(1180, avail.width()),
-                    qMin(780, avail.height()));
+        // A margin keeps the native window frame on screen for the capture that
+        // demonstrates the system title bar.
+        const auto margin = qEnvironmentVariableIntValue("KJL_SNAPSHOT_MARGIN");
+        setGeometry(avail.x() + margin, avail.y() + margin,
+                    qMin(1180, avail.width()) - 2 * margin,
+                    qMin(780, avail.height()) - 2 * margin);
       };
       QTimer::singleShot(300, this, place);
       QTimer::singleShot(1500, this, place);

@@ -295,7 +295,9 @@ jobs:
           $rectFile = Join-Path $env:RUNNER_TEMP "kjl-snapshot-rect.txt"
           $env:KJL_SNAPSHOT_RECT = $rectFile
 
-          function Capture-Theme([string]$theme, [string]$extra = "", [string]$suffix = "") {
+          function Capture-Theme([string]$theme, [string]$extra = "",
+                                  [string]$suffix = "", [int]$margin = 0) {
+            $env:KJL_SNAPSHOT_MARGIN = "$margin"
             # QSettings maps appearance/ui_theme to [appearance] ui_theme.
             Set-Content -Path (Join-Path $cfg "config.ini") `
               -Value "[basic]`nlang=zh_CN`n`n[appearance]`nui_theme=$theme$extra`n`n[wizard]`nshow_wizard=false"
@@ -364,7 +366,7 @@ jobs:
           Capture-Theme "dark"
           # Prove the title bar switch works: same window, native frame instead
           # of the themed one that is the default on Windows 8 and newer.
-          Capture-Theme "light" "`nuse_system_title_bar=true" "-system-titlebar"
+          Capture-Theme "light" "`nuse_system_title_bar=true" "-system-titlebar" 24
 
       - name: Upload UI screenshot
         if: always()
