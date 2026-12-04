@@ -208,7 +208,10 @@ void KeyTable::RefreshModel(QSharedPointer<GpgKeyTableModel> model) {
   }
 
   restore_selection_by_ids(previous_ids);
-  resizeColumnsToContents();
+  // The per-column resize modes above own the widths now. Resizing every
+  // column to its contents here would override the stretch columns and push
+  // the header past the viewport, which is what produced the horizontal
+  // scrollbar the modes were meant to remove.
   viewport()->update();
 
   emit SignalKeyChecked();
