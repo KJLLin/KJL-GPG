@@ -224,10 +224,36 @@ void KJLProxyStyle::drawPrimitive(PrimitiveElement pe, const QStyleOption* opt,
       opt != nullptr && p != nullptr) {
     p->save();
 
-    auto color = opt->palette.color(QPalette::WindowText);
-    color.setAlpha(pe == PE_IndicatorToolBarSeparator ? 55 : 40);
-
     const QRect rect = opt->rect;
+    auto color = opt->palette.color(QPalette::WindowText);
+
+    // A draggable divider needs more presence than a group separator: a short
+    // rounded pill marks "you can resize here" without drawing attention.
+    if (pe == PE_IndicatorDockWidgetResizeHandle) {
+      color.setAlpha(115);
+      p->setRenderHint(QPainter::Antialiasing, true);
+      p->setPen(Qt::NoPen);
+      p->setBrush(color);
+
+      const qreal kThickness = 3;
+      if (rect.width() <= rect.height()) {
+        const qreal x = (rect.left() + rect.right()) / 2.0 - kThickness / 2 + 1;
+        p->drawRoundedRect(QRectF(x, rect.top() + 10, kThickness,
+                                  qMax(0, rect.height() - 20)),
+                           kThickness / 2, kThickness / 2);
+      } else {
+        const qreal y = (rect.top() + rect.bottom()) / 2.0 - kThickness / 2 + 1;
+        p->drawRoundedRect(QRectF(rect.left() + 10, y,
+                                  qMax(0, rect.width() - 20), kThickness),
+                           kThickness / 2, kThickness / 2);
+      }
+
+      p->setBrush(Qt::NoBrush);
+      p->restore();
+      return;
+    }
+
+    color.setAlpha(55);
     p->setPen(QPen(color, 1));
     if (rect.width() <= rect.height()) {
       const int x = rect.center().x();
