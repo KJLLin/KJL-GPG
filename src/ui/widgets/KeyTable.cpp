@@ -28,6 +28,9 @@
 
 #include "ui/widgets/KeyTable.h"
 
+#include <QHelpEvent>
+#include <QToolTip>
+
 #include "ui/UserInterfaceUtils.h"
 #include "ui/widgets/KeyTableEmptyState.h"
 
@@ -99,14 +102,38 @@ KeyTable::KeyTable(QWidget* parent, QSharedPointer<GpgKeyTableModel> model,
           });
 }
 
+bool KeyTable::viewportEvent(QEvent* event) {
+  // Columns that had to elide keep their full value reachable on hover; a
+  // tooltip is cheaper than widening the table back into a scrollbar.
+  if (event->type() == QEvent::ToolTip) {
+    auto* help = static_cast<QHelpEvent*>(event);
+    const auto index = indexAt(help->pos());
+    const auto text =
+        index.isValid() ? index.data(Qt::DisplayRole).toString().trimmed()
+                        : QString();
+
+    if (!text.isEmpty()) {
+      QToolTip::showText(help->globalPos(), text, this);
+    }
+    return true;
+  }
+
+  return QTableView::viewportEvent(event);
+}
+
 void KeyTable::InitTableStyle() {
   verticalHeader()->hide();
   verticalHeader()->setDefaultSectionSize(30);
   horizontalHeader()->setMinimumHeight(34);
-  // Let the last column absorb the leftover width instead of leaving a dead
-  // horizontal scrollbar under an otherwise empty table in the narrow dock.
-  horizontalHeader()->setStretchLastSection(true);
+  // Long names and e-mail addresses used to widen the columns past the dock,
+  // which left a horizontal scrollbar under the table and pushed the last
+  // column out of view. Let the two text columns share the spare width and
+  // elide instead, so the table always fits the space it was given.
+  setTextElideMode(Qt::ElideRight);
+  horizontalHeader()->setStretchLastSection(false);
   horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+  horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+  horizontalHeader()->setSectionResizeMode(3, QHeaderView::Stretch);
   setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
   setShowGrid(false);
   sortByColumn(2, Qt::AscendingOrder);

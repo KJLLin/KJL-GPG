@@ -74,6 +74,17 @@ class KeyGenerateDialog : public GeneralDialog {
   explicit KeyGenerateDialog(int channel, QWidget* parent = nullptr);
 
   /**
+   * @brief Open the dialog, or bring the one already open to the front.
+   *
+   * Two dialogs would both be able to start a generation against the same key
+   * database, which is exactly the state that must not happen.
+   *
+   * @param channel
+   * @param parent
+   */
+  static void ShowSingular(int channel, QWidget* parent = nullptr);
+
+  /**
    * @brief
    *
    */

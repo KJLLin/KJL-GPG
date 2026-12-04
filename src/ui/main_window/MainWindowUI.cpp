@@ -207,7 +207,8 @@ void MainWindow::create_actions() {
       create_action("generate_key_pair", tr("New Keypair"),
                     ":/icons/keypairs.png", tr("Generate KeyPair"));
   connect(generate_key_pair_act_, &QAction::triggered, this, [=]() -> void {
-    new KeyGenerateDialog(m_key_list_->GetCurrentGpgContextChannel(), this);
+    KeyGenerateDialog::ShowSingular(m_key_list_->GetCurrentGpgContextChannel(),
+                                    this);
   });
 
   import_key_from_file_act_ = create_action("import_key_from_file", tr("File"),
@@ -704,7 +705,7 @@ void MainWindow::apply_default_layout() {
   constexpr double kWindowScale = 0.82;
   constexpr double kTargetAspect = 1.45;
   constexpr double kKeyListRatio = 0.35;
-  constexpr double kInfoBoardRatio = 0.30;
+  constexpr double kInfoBoardRatio = 0.20;
 
   int target_width =
       ClampInt(static_cast<int>(available.width() * kWindowScale), 900, 1360);
@@ -744,7 +745,7 @@ void MainWindow::apply_default_layout() {
         available.height() < 750 ? 96 : 120);
 
     const int info_max_height =
-        ClampInt(static_cast<int>(target_height * 0.34), 220, 340);
+        ClampInt(static_cast<int>(target_height * 0.28), 190, 300);
 
     const int info_height =
         ClampInt(static_cast<int>(target_height * kInfoBoardRatio),

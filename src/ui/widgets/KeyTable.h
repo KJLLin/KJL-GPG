@@ -216,6 +216,14 @@ struct KeyTable : public QTableView {
    */
   void keyPressEvent(QKeyEvent* event) override;
 
+  /**
+   * @brief Show the full text when a column had to elide it.
+   *
+   * @param event
+   * @return
+   */
+  bool viewportEvent(QEvent* event) override;
+
  private:
   QSharedPointer<GpgKeyTableModel> model_;
   GpgKeyTableProxyModel proxy_model_;

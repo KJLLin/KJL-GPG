@@ -435,7 +435,8 @@ void KeyMgmt::SlotExportKeyToClipboard() {
 }
 
 void KeyMgmt::SlotGenerateKeyDialog() {
-  new KeyGenerateDialog(key_list_->GetCurrentGpgContextChannel(), this);
+  KeyGenerateDialog::ShowSingular(key_list_->GetCurrentGpgContextChannel(),
+                                  this);
 }
 
 void KeyMgmt::SlotGenerateSubKey() {

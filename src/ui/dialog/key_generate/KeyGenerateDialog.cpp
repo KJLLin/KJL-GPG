@@ -29,6 +29,7 @@
 #include "KeyGenerateDialog.h"
 
 #include <QFile>
+#include <QPointer>
 #include <QScrollArea>
 #include <QTimer>
 
@@ -550,6 +551,19 @@ KeyGenerateDialog::KeyGenerateDialog(int channel, QWidget* parent)
                      .toUtf8());
     });
   }
+}
+
+void KeyGenerateDialog::ShowSingular(int channel, QWidget* parent) {
+  static QPointer<KeyGenerateDialog> opened;
+
+  if (opened != nullptr) {
+    opened->show();
+    opened->raise();
+    opened->activateWindow();
+    return;
+  }
+
+  opened = new KeyGenerateDialog(channel, parent);
 }
 
 void KeyGenerateDialog::InitUi() {
