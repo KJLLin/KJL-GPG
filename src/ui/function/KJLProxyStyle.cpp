@@ -235,16 +235,21 @@ void KJLProxyStyle::drawPrimitive(PrimitiveElement pe, const QStyleOption* opt,
       p->setPen(Qt::NoPen);
       p->setBrush(color);
 
+      // Keep the grip short and centred: a grip that runs the whole divider
+      // looks like a scrollbar that belongs to neither side.
       const qreal kThickness = 3;
+      const qreal kLength = 48;
       if (rect.width() <= rect.height()) {
+        const qreal len = qMin(kLength, rect.height() - 16.0);
         const qreal x = (rect.left() + rect.right()) / 2.0 - kThickness / 2 + 1;
-        p->drawRoundedRect(QRectF(x, rect.top() + 10, kThickness,
-                                  qMax(0, rect.height() - 20)),
+        p->drawRoundedRect(QRectF(x, rect.center().y() - len / 2.0, kThickness,
+                                  len),
                            kThickness / 2, kThickness / 2);
       } else {
+        const qreal len = qMin(kLength, rect.width() - 16.0);
         const qreal y = (rect.top() + rect.bottom()) / 2.0 - kThickness / 2 + 1;
-        p->drawRoundedRect(QRectF(rect.left() + 10, y,
-                                  qMax(0, rect.width() - 20), kThickness),
+        p->drawRoundedRect(QRectF(rect.center().x() - len / 2.0, y, len,
+                                  kThickness),
                            kThickness / 2, kThickness / 2);
       }
 
