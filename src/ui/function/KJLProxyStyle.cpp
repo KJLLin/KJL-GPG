@@ -212,6 +212,31 @@ void KJLProxyStyle::drawPrimitive(PrimitiveElement pe, const QStyleOption* opt,
     return;
   }
 
+  // Fusion draws both of these as a grid of grey dots, which reads as a
+  // leftover artefact next to flat buttons and cards. A faint hairline says
+  // the same thing without the texture.
+  if ((pe == PE_IndicatorToolBarSeparator ||
+       pe == PE_IndicatorDockWidgetResizeHandle) &&
+      opt != nullptr && p != nullptr) {
+    p->save();
+
+    auto color = opt->palette.color(QPalette::WindowText);
+    color.setAlpha(pe == PE_IndicatorToolBarSeparator ? 55 : 40);
+
+    const QRect rect = opt->rect;
+    p->setPen(QPen(color, 1));
+    if (rect.width() <= rect.height()) {
+      const int x = rect.center().x();
+      p->drawLine(x, rect.top() + 6, x, rect.bottom() - 5);
+    } else {
+      const int y = rect.center().y();
+      p->drawLine(rect.left() + 6, y, rect.right() - 5, y);
+    }
+
+    p->restore();
+    return;
+  }
+
   QProxyStyle::drawPrimitive(pe, opt, p, widget);
 }
 
