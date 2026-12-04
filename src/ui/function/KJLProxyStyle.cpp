@@ -215,8 +215,12 @@ void KJLProxyStyle::drawPrimitive(PrimitiveElement pe, const QStyleOption* opt,
   // Fusion draws both of these as a grid of grey dots, which reads as a
   // leftover artefact next to flat buttons and cards. A faint hairline says
   // the same thing without the texture.
+  // PE_IndicatorToolBarHandle is the grip Qt puts at the leading edge of a
+  // movable toolbar; drawn as a hairline it doubles as a divider between the
+  // toolbar groups, which is what it looks like it should be.
   if ((pe == PE_IndicatorToolBarSeparator ||
-       pe == PE_IndicatorDockWidgetResizeHandle) &&
+       pe == PE_IndicatorDockWidgetResizeHandle ||
+       pe == PE_IndicatorToolBarHandle) &&
       opt != nullptr && p != nullptr) {
     p->save();
 
