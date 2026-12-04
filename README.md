@@ -34,6 +34,10 @@
 
 ![系统标题栏](resource/screenshots/ui-system-titlebar.png)
 
+「生成密钥」对话框：页签内容在窗口不够高时滚动，底部的引擎版本日志与「生成」按钮始终各占各位：
+
+![生成密钥对话框](resource/screenshots/ui-generate-key.png)
+
 ---
 
 # GpgFrontend（上游说明）
