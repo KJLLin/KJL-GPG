@@ -188,6 +188,14 @@ void MainWindow::Init() noexcept {
         file.close();
       };
       QTimer::singleShot(2000, this, publish_rect);
+
+      // Optional second capture: open a dialog so the shot shows it, not just
+      // the main window. "keygen" is the generate-key dialog.
+      if (qEnvironmentVariable("KJL_SNAPSHOT_DIALOG") == "keygen" &&
+          generate_key_pair_act_ != nullptr) {
+        QTimer::singleShot(1400, this,
+                           [this]() { generate_key_pair_act_->trigger(); });
+      }
     }
 
     connect(this, &MainWindow::SignalRestartApplication,

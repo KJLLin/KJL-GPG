@@ -28,6 +28,10 @@
 
 #include "KeyGenerateDialog.h"
 
+#include <QFile>
+#include <QScrollArea>
+#include <QTimer>
+
 #include "core/function/gpg/GpgKeyOpera.h"
 #include "core/model/CacheObject.h"
 #include "core/utils/CommonUtils.h"
@@ -526,6 +530,26 @@ KeyGenerateDialog::KeyGenerateDialog(int channel, QWidget* parent)
   this->show();
   this->raise();
   this->activateWindow();
+
+  // Automated UI checks capture the dialog by the rectangle it really got,
+  // i.e. the same numbers a user would see, not a size we hoped for.
+  if (qEnvironmentVariableIsSet("KJL_SNAPSHOT_DIALOG")) {
+    QTimer::singleShot(900, this, [this]() {
+      const auto path = qEnvironmentVariable("KJL_SNAPSHOT_RECT");
+      if (path.isEmpty()) return;
+
+      const auto frame = frameGeometry();
+      const auto dpr = devicePixelRatioF();
+      QFile file(path + QStringLiteral(".dialog"));
+      if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return;
+      file.write(QStringLiteral("%1 %2 %3 %4")
+                     .arg(qRound(frame.x() * dpr))
+                     .arg(qRound(frame.y() * dpr))
+                     .arg(qRound(frame.width() * dpr))
+                     .arg(qRound(frame.height() * dpr))
+                     .toUtf8());
+    });
+  }
 }
 
 void KeyGenerateDialog::InitUi() {
@@ -610,10 +634,40 @@ void KeyGenerateDialog::InitUi() {
   ui_->generateButton->setMinimumHeight(32);
 #endif
 
+  // The tab pages alone ask for more height than a 768-high screen offers at
+  // 125% scaling. A dialog sized to its hint then has to give that shortfall
+  // away, and Qt takes it from the last widgets: the engine-version log ended
+  // up underneath the Generate button. Letting the tab content scroll keeps the
+  // footer - log and button - at their own height on any screen.
+  auto* content_scroll = new QScrollArea(this);
+  content_scroll->setObjectName(QStringLiteral("KeyGenContentScroll"));
+  content_scroll->setWidgetResizable(true);
+  content_scroll->setFrameShape(QFrame::NoFrame);
+  content_scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+  content_scroll->setMinimumHeight(150);
+  content_scroll->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+
+  ui_->verticalLayout->removeWidget(ui_->tabWidget);
+  content_scroll->setWidget(ui_->tabWidget);
+  ui_->verticalLayout->insertWidget(0, content_scroll);
+
+  // A floor for the log: at three lines the status stays readable and the
+  // button row keeps its own space instead of trading it for the text.
+  ui_->statusPlainTextEdit->setMinimumHeight(76);
+
   ui_->pExpireDateTimeEdit->setCalendarPopup(true);
   ui_->sExpireDateTimeEdit->setCalendarPopup(true);
 
   setStyleSheet(R"(
+QDialog#KeyGenerateDialog QScrollArea#KeyGenContentScroll {
+  background: transparent;
+  border: none;
+}
+
+QDialog#KeyGenerateDialog QScrollArea#KeyGenContentScroll > QWidget > QWidget {
+  background: transparent;
+}
+
 QDialog#KeyGenerateDialog QPlainTextEdit {
   selection-background-color: palette(highlight);
   selection-color: palette(highlighted-text);

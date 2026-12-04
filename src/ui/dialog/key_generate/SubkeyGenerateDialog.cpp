@@ -136,6 +136,11 @@ SubkeyGenerateDialog::SubkeyGenerateDialog(int channel, GpgKeyPtr key,
       tr("Tipps: if the key pair has a passphrase, the subkey's "
          "passphrase must be equal to it."));
 
+  // Same floor as the generate-key dialog: the hint line and the button each
+  // keep their own height, so neither ends up drawn over the other on a short
+  // screen.
+  ui_->statusPlainTextEdit->setMinimumHeight(76);
+
   this->setWindowTitle(tr("Generate New Subkey"));
   this->setAttribute(Qt::WA_DeleteOnClose);
   this->setModal(true);
