@@ -75,7 +75,9 @@ KeyList::KeyList(QWidget* parent)
       global_column_filter_(static_cast<GpgKeyTableColumn>(
           GetSettings()
               .value("keys/global_columns_filter",
-                     static_cast<unsigned int>(GpgKeyTableColumn::kALL))
+                     static_cast<unsigned int>(GpgKeyTableColumn::kTYPE |
+                                               GpgKeyTableColumn::kNAME |
+                                               GpgKeyTableColumn::kEMAIL_ADDRESS))
               .toUInt())) {
   ui_->setupUi(this);
 }
@@ -91,7 +93,9 @@ KeyList::KeyList(int channel, KeyMenuAbility menu_ability,
       global_column_filter_(static_cast<GpgKeyTableColumn>(
           GetSettings()
               .value("keys/global_columns_filter",
-                     static_cast<unsigned int>(GpgKeyTableColumn::kALL))
+                     static_cast<unsigned int>(GpgKeyTableColumn::kTYPE |
+                                               GpgKeyTableColumn::kNAME |
+                                               GpgKeyTableColumn::kEMAIL_ADDRESS))
               .toUInt())) {
   ui_->setupUi(this);
   init();
