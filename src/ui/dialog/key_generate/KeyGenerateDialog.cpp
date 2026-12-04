@@ -668,6 +668,26 @@ QDialog#KeyGenerateDialog QScrollArea#KeyGenContentScroll > QWidget > QWidget {
   background: transparent;
 }
 
+/* A track behind the handle, so the strip reads as "there is more below"
+   instead of as a stray line. */
+QDialog#KeyGenerateDialog QScrollArea#KeyGenContentScroll QScrollBar:vertical {
+  background: rgba(148, 163, 184, 0.20);
+  width: 12px;
+  margin: 2px 0 2px 0;
+  border-radius: 6px;
+}
+
+QDialog#KeyGenerateDialog QScrollArea#KeyGenContentScroll QScrollBar::handle:vertical {
+  background: rgba(148, 163, 184, 0.90);
+  min-height: 32px;
+  border-radius: 5px;
+  margin: 1px;
+}
+
+QDialog#KeyGenerateDialog QScrollArea#KeyGenContentScroll QScrollBar::handle:vertical:hover {
+  background: rgba(100, 116, 139, 1.0);
+}
+
 QDialog#KeyGenerateDialog QPlainTextEdit {
   selection-background-color: palette(highlight);
   selection-color: palette(highlighted-text);
