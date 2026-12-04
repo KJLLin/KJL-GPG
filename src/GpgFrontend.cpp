@@ -28,6 +28,7 @@
 
 #include <openssl/provider.h>
 #include <qcommandlineparser.h>
+#include <qguiapplication.h>
 #include <qloggingcategory.h>
 
 #include <cstddef>
@@ -58,6 +59,17 @@ auto main(int argc, char* argv[]) -> int {
 
   // initialize qt resources
   Q_INIT_RESOURCE(gpgfrontend);
+
+  // Must be decided before the QApplication exists. Without these, Windows at
+  // 125%/150% renders the whole window at 96 DPI and then stretches the bitmap,
+  // so every glyph is soft. PassThrough keeps 150% as 1.5 instead of rounding
+  // to 1 or 2, which would either shrink or waste the screen.
+  QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
+  QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
+#if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+  QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
+      Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
+#endif
 
   auto const ctx =
       QSharedPointer<GpgFrontend::GpgFrontendContext>::create(argc, argv);
