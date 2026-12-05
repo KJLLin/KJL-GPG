@@ -127,6 +127,21 @@ class GpgAgentProcess {
 
     LOG_D() << "gpg-agent start args: " << args << "channel:" << channel_;
 
+    // An agent left running by an earlier session (or by another GnuPG
+    // installation) keeps its own start-up options for its whole lifetime:
+    // a second `gpg-agent --daemon` simply hands over to it and exits, so the
+    // locale options above would never take effect. Stop it first, then start
+    // one instance that carries our options.
+    {
+      QProcess killer;
+      killer.setProgram(info.absoluteFilePath().replace(
+          QStringLiteral("gpg-agent.exe"), QStringLiteral("gpgconf.exe")));
+      killer.setArguments({"--homedir", QDir::toNativeSeparators(db_path_),
+                           "--kill", "gpg-agent"});
+      killer.start();
+      killer.waitForFinished(4000);
+    }
+
     process_.setProgram(info.absoluteFilePath());
     process_.setArguments(args);
     process_.setProcessChannelMode(QProcess::MergedChannels);
