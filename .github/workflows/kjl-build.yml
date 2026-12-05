@@ -17,7 +17,7 @@ env:
   # GnuPG bundled into the portable package. 2.4.x is the last series that is
   # known to work on Windows 7.
   GNUPG_VERSION: "2.4.8"
-  KJL_VERSION: "2.1.14-kjl.15"
+  KJL_VERSION: "2.1.14-kjl.16"
 
 jobs:
   windows-qt5:
@@ -107,19 +107,46 @@ jobs:
           make -C src -j4
           make -C src install
 
+      # libarchive from MSYS2 imports CreateFile2 (Windows 8+), and it is a
+      # hard dependency of the core library, so the exe could not even start on
+      # Windows 7. Build a static copy at the Windows 7 API level instead.
+      - name: Build libarchive (static, Windows 7 API level)
+        shell: msys2 {0}
+        run: |
+          set -euo pipefail
+          ROOT="$(cygpath -u "${{ github.workspace }}")"
+          V=3.7.7
+          curl -fsSL -o /tmp/libarchive.tar.gz \
+            "https://github.com/libarchive/libarchive/releases/download/v${V}/libarchive-${V}.tar.gz"
+          rm -rf "/tmp/libarchive-${V}" /tmp/libarchive-build
+          tar -xzf /tmp/libarchive.tar.gz -C /tmp
+          cmake -S "/tmp/libarchive-${V}" -B /tmp/libarchive-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_SHARED_LIBS=OFF \
+            -DENABLE_OPENSSL=OFF \
+            -DENABLE_LIBXML2=OFF -DENABLE_EXPAT=OFF \
+            -DENABLE_ZSTD=OFF -DENABLE_LZ4=OFF -DENABLE_LIBB2=OFF \
+            -DCMAKE_C_FLAGS="-D_WIN32_WINNT=0x0601 -DWINVER=0x0601" \
+            -DCMAKE_INSTALL_PREFIX="$ROOT/kjl-libarchive"
+          cmake --build /tmp/libarchive-build -- -j 4
+          cmake --build /tmp/libarchive-build --target install
+          ls -l "$ROOT/kjl-libarchive/lib/libarchive.a"
+
       - name: Configure and build KJL-GPG
         shell: msys2 {0}
         env:
           CCACHE_COMPILERTYPE: gcc
         run: |
           set -euo pipefail
-          cd "$(cygpath -u "${{ github.workspace }}")"
+          ROOT="$(cygpath -u "${{ github.workspace }}")"
+          cd "$ROOT"
           mkdir -p build && cd build
           cmake -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DGPGFRONTEND_QT5_BUILD=ON \
             -DGPGFRONTEND_LINK_GPGME_INTO_CORE=ON \
             -DGPGFRONTEND_VERSION_OVERRIDE="${KJL_VERSION}" \
+            -DKJL_LIBARCHIVE_ROOT="$ROOT/kjl-libarchive" \
             ..
           cmake --build . -- -j 4
 
@@ -158,6 +185,13 @@ jobs:
           # next to it by CMake; pointing windeployqt at non-Qt DLLs makes it
           # exit non-zero ("does not seem to be a Qt executable").
           windeployqt-qt5 --no-translations --force bin/KJL-GPG.exe
+          # Nothing here draws with OpenGL, but libEGL/libGLESv2 import
+          # WaitOnAddress and D3Dcompiler imports CreateFile2 - both Windows 8
+          # APIs. Dropping them keeps the package startable on Windows 7 and
+          # takes the ANGLE binaries out of a widgets-only app.
+          rm -f bin/libEGL.dll bin/libGLESv2.dll bin/D3Dcompiler_47.dll
+          # Linked statically now; a copy here would only be dead weight.
+          rm -f bin/libarchive*.dll
           zip -r "$ROOT/build/upload-artifact/$NAME" .
           ls -lh "$ROOT/build/upload-artifact"
 

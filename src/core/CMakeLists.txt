@@ -57,19 +57,32 @@ if(MINGW)
 endif()
 
 # configure libarchive
-if(APPLE)
-  if(EXISTS "/usr/local/opt/libarchive/include")
-    set(LibArchive_INCLUDE_DIR "/usr/local/opt/libarchive/include")
-  else()
-    set(LibArchive_INCLUDE_DIR "/opt/homebrew/opt/libarchive/include")
+#
+# The MSYS2 build of libarchive imports CreateFile2, which only exists from
+# Windows 8 on, and it is linked into the app, so Windows 7 refuses to start
+# the exe at all ("the procedure entry point CreateFile2 could not be located
+# in KERNEL32.dll"). CI builds a static libarchive at the Windows 7 API level
+# and points us at it; the DLL then stops being part of the package.
+if(KJL_LIBARCHIVE_ROOT)
+  target_include_directories(${LIBRARY_TARGET}
+                             PRIVATE ${KJL_LIBARCHIVE_ROOT}/include)
+  target_link_libraries(${LIBRARY_TARGET} PRIVATE
+                        ${KJL_LIBARCHIVE_ROOT}/lib/libarchive.a z bz2 lzma)
+else()
+  if(APPLE)
+    if(EXISTS "/usr/local/opt/libarchive/include")
+      set(LibArchive_INCLUDE_DIR "/usr/local/opt/libarchive/include")
+    else()
+      set(LibArchive_INCLUDE_DIR "/opt/homebrew/opt/libarchive/include")
+    endif()
   endif()
+
+  find_package(LibArchive REQUIRED)
+  target_include_directories(${LIBRARY_TARGET} PRIVATE ${LibArchive_INCLUDE_DIR})
+
+  # link libarchive
+  target_link_libraries(${LIBRARY_TARGET} PRIVATE archive)
 endif()
-
-find_package(LibArchive REQUIRED)
-target_include_directories(${LIBRARY_TARGET} PRIVATE ${LibArchive_INCLUDE_DIR})
-
-# link libarchive
-target_link_libraries(${LIBRARY_TARGET} PRIVATE archive)
 
 # link argon2
 #
