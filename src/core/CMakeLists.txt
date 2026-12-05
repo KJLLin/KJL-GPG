@@ -66,8 +66,11 @@ endif()
 if(KJL_LIBARCHIVE_ROOT)
   target_include_directories(${LIBRARY_TARGET}
                              PRIVATE ${KJL_LIBARCHIVE_ROOT}/include)
+  # bcrypt has to come after the archive archive, or the linker resolves the
+  # BCrypt* symbols before it has seen the objects that need them.
   target_link_libraries(${LIBRARY_TARGET} PRIVATE
-                        ${KJL_LIBARCHIVE_ROOT}/lib/libarchive.a z bz2 lzma)
+                        ${KJL_LIBARCHIVE_ROOT}/lib/libarchive.a z bz2 lzma
+                        bcrypt)
 else()
   if(APPLE)
     if(EXISTS "/usr/local/opt/libarchive/include")
