@@ -70,7 +70,7 @@ if(KJL_LIBARCHIVE_ROOT)
   # BCrypt* symbols before it has seen the objects that need them.
   target_link_libraries(${LIBRARY_TARGET} PRIVATE
                         ${KJL_LIBARCHIVE_ROOT}/lib/libarchive.a z bz2 lzma
-                        bcrypt)
+                        iconv bcrypt)
 else()
   if(APPLE)
     if(EXISTS "/usr/local/opt/libarchive/include")
