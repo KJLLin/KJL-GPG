@@ -777,6 +777,10 @@ void KeyGenerateDialog::slot_key_gen_accept() {
   gen_key_info_->SetEmail(ui_->emailEdit->text().trimmed());
   gen_key_info_->SetComment(ui_->commentEdit->text());
 
+  // The box is the only feedback area; leaving the previous error in place
+  // while the next attempt runs reads as if the new input was rejected too.
+  ui_->statusPlainTextEdit->clear();
+
   LOG_D() << "try to generate key at gpg context channel: " << channel_;
 
   // Keep the dialog open on failure so the user can adjust and retry without

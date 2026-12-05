@@ -240,6 +240,9 @@ void InitLocale() {
   const auto gnu_lang = target_locale.name().toUtf8();
   qputenv("LANGUAGE", gnu_lang);
   qputenv("LANG", gnu_lang);
+  // glibc-style gettext picks the catalogue from LC_ALL first; leaving it
+  // unset lets the C locale of the process win on some setups.
+  qputenv("LC_ALL", gnu_lang);
 
   // An inherited LC_ALL of "C"/"POSIX" outranks LANG for gettext; drop it so
   // the Chinese catalogue actually wins.

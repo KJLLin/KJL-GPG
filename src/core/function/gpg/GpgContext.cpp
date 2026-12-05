@@ -33,6 +33,7 @@
 
 #include <cassert>
 #include <map>
+#include <QLocale>
 #include <mutex>
 #include <thread>
 
@@ -76,6 +77,28 @@ class GpgAgentProcess {
     }
 
     args.append({"--daemon", "--enable-ssh-support"});
+
+    // The passphrase description the agent sends to pinentry comes from the
+    // agent's own catalogue, and on Windows its lookup follows these options
+    // more reliably than the inherited environment. Without them a Chinese UI
+    // still got an English passphrase prompt.
+    const auto lc = []() -> QString {
+      auto name = qEnvironmentVariable("LANGUAGE");
+      if (name.contains(':')) name = name.section(':', 0, 0);
+      if (name.trimmed().isEmpty()) name = QLocale::system().name();
+      name = name.section('.', 0, 0).trimmed();
+      if (name.compare(QStringLiteral("C"), Qt::CaseInsensitive) == 0 ||
+          name.compare(QStringLiteral("POSIX"), Qt::CaseInsensitive) == 0) {
+        return {};
+      }
+      return name;
+    }();
+
+    if (!lc.isEmpty()) {
+      args.append({"--lc-messages", lc});
+      args.append({"--lc-ctype", lc});
+      LOG_D() << "gpg-agent locale options: " << lc;
+    }
 
     // auto decide pinentry program path
     auto pinentry = DecidePinentry();
