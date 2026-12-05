@@ -193,6 +193,13 @@ jobs:
           rm -f bin/libEGL.dll bin/libGLESv2.dll bin/D3Dcompiler_47.dll
           # Linked statically now; a copy here would only be dead weight.
           rm -f bin/libarchive*.dll
+          # gpg-agent resolves its default pinentry as "pinentry.exe" next to
+          # itself; the payload only carries pinentry-basic.exe, so the agent
+          # had nothing to show and key generation sat waiting for a passphrase
+          # dialog that never appeared.
+          if [ -f gnupg/bin/pinentry-basic.exe ]; then
+            cp gnupg/bin/pinentry-basic.exe gnupg/bin/pinentry.exe
+          fi
           zip -r "$ROOT/build/upload-artifact/$NAME" .
           ls -lh "$ROOT/build/upload-artifact"
 

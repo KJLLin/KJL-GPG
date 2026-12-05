@@ -28,6 +28,8 @@
 
 #include "GpgUtils.h"
 
+#include <QFileInfo>
+
 #include "core/function/GlobalSettingStation.h"
 #include "core/function/gpg/GpgAbstractKeyGetter.h"
 #include "core/function/gpg/GpgComponentManager.h"
@@ -582,8 +584,19 @@ auto GF_CORE_EXPORT DecidePinentry() -> QString {
   QStringList preferred_list = {"pinentry-mac", "pinentry-qt"};
   QStringList search_paths = {"/opt/homebrew/bin", "/usr/local/bin"};
 #else
-  QStringList preferred_list = {"pinentry-qt"};
+  // The Windows payload ships pinentry-basic (a small Win32 dialog, no Qt
+  // dependency). gpg-agent's compiled-in default is "pinentry.exe" next to
+  // itself; the packaging step provides that name as a copy. Looking here as
+  // well means an agent that was not started with --pinentry-program still
+  // finds a dialog instead of waiting forever for a passphrase nobody can type.
+  QStringList preferred_list = {"pinentry-qt", "pinentry-basic"};
   QStringList search_paths = {};
+
+  const auto agent_path = Module::RetrieveRTValueTypedOrDefault<>(
+      "core", "gnupg.components.gpg-agent.path", QString{});
+  if (!agent_path.isEmpty()) {
+    search_paths << QFileInfo(agent_path).absolutePath();
+  }
 #endif
 
   if (IsFlatpakENV()) {
